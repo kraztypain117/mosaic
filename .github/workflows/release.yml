@@ -1,0 +1,116 @@
+name: Release
+
+# Push a tag like v0.2.0 to build every client and server artifact and publish a
+# GitHub release. Desktop builds are unsigned (see README).
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  web-client:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: client/package-lock.json }
+      - working-directory: client
+        run: npm ci && npm run build
+      - uses: actions/upload-artifact@v4
+        with: { name: web-client, path: client/dist }
+
+  server:
+    needs: web-client
+    strategy:
+      matrix:
+        include:
+          - { runner: ubuntu-24.04, arch: x86_64 }
+          - { runner: ubuntu-24.04-arm, arch: aarch64 }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: server }
+      - uses: actions/download-artifact@v4
+        with: { name: web-client, path: client/dist }
+      - name: Build
+        working-directory: server
+        run: cargo build --release
+      - name: Package
+        run: |
+          name=mosaic-server-${GITHUB_REF_NAME}-linux-${{ matrix.arch }}
+          mkdir -p $name
+          cp server/target/release/mosaic-server $name/
+          cp -r client/dist $name/client
+          cp -r deploy README.md LICENSE $name/
+          tar czf $name.tar.gz $name
+      - uses: actions/upload-artifact@v4
+        with: { name: "server-${{ matrix.arch }}", path: "*.tar.gz" }
+
+  desktop:
+    needs: web-client
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, args: --linux }
+          - { os: windows-latest, args: --win }
+          - { os: macos-latest, args: --mac --x64 --arm64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: desktop/package-lock.json }
+      - uses: actions/download-artifact@v4
+        with: { name: web-client, path: client/dist }
+      - name: Build installers
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false" # unsigned builds
+        run: |
+          npm ci
+          npm run copy-client
+          npx electron-builder ${{ matrix.args }} --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.os }}
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.dmg
+            desktop/dist/*.AppImage
+            desktop/dist/*.deb
+
+  docker:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}:${{ github.ref_name }}
+            ghcr.io/${{ github.repository }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  release:
+    needs: [server, desktop]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: artifacts, merge-multiple: true }
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/**/*
+          generate_release_notes: true

@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: server }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: client/package-lock.json }
+
+      - name: Build web client
+        working-directory: client
+        run: npm ci && npm run build
+
+      - name: Server unit tests
+        working-directory: server
+        run: cargo test
+
+      - name: Dependency audit (Rust)
+        working-directory: server
+        run: cargo install cargo-audit --locked && cargo audit
+
+      - name: Dependency audit (web client)
+        working-directory: client
+        run: npm audit --omit=dev --audit-level=moderate
+
+      - name: End-to-end API test
+        run: |
+          cd server && cargo build
+          mkdir -p /tmp/mosaic && cd /tmp/mosaic
+          MOSAIC_BIND=127.0.0.1:8080 MOSAIC_CLIENT_DIR=$GITHUB_WORKSPACE/client/dist \
+            $GITHUB_WORKSPACE/server/target/debug/mosaic-server --init > server.log 2>&1 &
+          sleep 2
+          node $GITHUB_WORKSPACE/tests/smoke.mjs http://127.0.0.1:8080

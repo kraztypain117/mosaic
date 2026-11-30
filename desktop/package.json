@@ -1,0 +1,97 @@
+{
+  "name": "mosaic-desktop",
+  "productName": "Mosaic",
+  "version": "0.2.0",
+  "description": "Mosaic desktop app: self-hosted chat, voice and video",
+  "license": "GPL-3.0-or-later",
+  "author": "Mosaic contributors",
+  "homepage": "https://github.com/kraztypain117/mosaic",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "copy-client": "node scripts/copy-client.mjs",
+    "start": "npm run copy-client && electron .",
+    "dist": "npm run copy-client && electron-builder --publish never",
+    "dist:linux": "npm run copy-client && electron-builder --linux --publish never",
+    "dist:win": "npm run copy-client && electron-builder --win --publish never",
+    "dist:mac": "npm run copy-client && electron-builder --mac --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "uiohook-napi": "^1.5.5"
+  },
+  "build": {
+    "appId": "chat.mosaic.desktop",
+    "productName": "Mosaic",
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/uiohook-napi/**"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Network;Chat;InstantMessaging",
+      "icon": "build/icon-1024.png",
+      "maintainer": "Mosaic contributors",
+      "syncDesktopName": true
+    },
+    "deb": {
+      "depends": [
+        "libnotify4",
+        "libxss1",
+        "libxtst6",
+        "libnss3"
+      ]
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.social-networking",
+      "icon": "build/icon.icns",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Mosaic uses your microphone for voice chat.",
+        "NSCameraUsageDescription": "Mosaic uses your camera for video chat."
+      }
+    },
+    "npmRebuild": false,
+    "publish": null,
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "loadBrowserProcessSpecificV8Snapshot": false,
+      "grantFileProtocolExtraPrivileges": false
+    }
+  },
+  "desktopName": "mosaic-desktop.desktop"
+}

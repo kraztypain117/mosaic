@@ -1,0 +1,31 @@
+[Unit]
+Description=Mosaic chat, voice and video server
+Documentation=https://github.com/kraztypain117/mosaic
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mosaic
+Group=mosaic
+WorkingDirectory=/var/lib/mosaic
+ExecStart=/opt/mosaic/mosaic-server --config /etc/mosaic/mosaic.toml
+Restart=on-failure
+RestartSec=3
+
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadWritePaths=/var/lib/mosaic
+ReadOnlyPaths=/etc/mosaic /opt/mosaic
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,26 @@
+# Mosaic server. Start with:  docker compose up -d
+#
+# Voice and video use ONE UDP port (50000). Clients must be able to reach it at
+# MOSAIC_PUBLIC_IP. Set that to your server's public IP (or LAN IP for a home
+# server). Put a reverse proxy with HTTPS in front of port 8080 (see deploy/Caddyfile):
+# browsers only allow microphone/camera on HTTPS sites.
+services:
+  mosaic:
+    build: .
+    image: mosaic:latest
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+      - "50000:50000/udp"
+    volumes:
+      - mosaic-data:/data
+    environment:
+      MOSAIC_PUBLIC_IP: "203.0.113.10"   # <-- change to your server's public IP
+      MOSAIC_REGISTRATION: invite        # open | invite | closed
+      # MOSAIC_TENOR_API_KEY: your-key   # enables GIF search
+    # On Linux you can instead use host networking; then MOSAIC_PUBLIC_IP can
+    # usually be left unset (it's auto-detected) and no port mapping is needed:
+    # network_mode: host
+
+volumes:
+  mosaic-data:

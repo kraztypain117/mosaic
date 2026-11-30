@@ -1,0 +1,46 @@
+// Mirrors server/src/perms.rs
+export const P = {
+  VIEW_CHANNELS: 1 << 0,
+  SEND_MESSAGES: 1 << 1,
+  MANAGE_MESSAGES: 1 << 2,
+  ATTACH_FILES: 1 << 3,
+  ADD_REACTIONS: 1 << 4,
+  MENTION_EVERYONE: 1 << 5,
+  MANAGE_CHANNELS: 1 << 6,
+  MANAGE_ROLES: 1 << 7,
+  MANAGE_EMOJI: 1 << 8,
+  KICK_MEMBERS: 1 << 9,
+  BAN_MEMBERS: 1 << 10,
+  CREATE_INVITE: 1 << 11,
+  MANAGE_SPACE: 1 << 12,
+  CONNECT: 1 << 13,
+  SPEAK: 1 << 14,
+  VIDEO: 1 << 15,
+  MUTE_MEMBERS: 1 << 16,
+  CHANGE_NICKNAME: 1 << 17,
+  ADMINISTRATOR: 1 << 30,
+} as const;
+
+export const PERMISSION_LABELS: [keyof typeof P, string, string][] = [
+  ["ADMINISTRATOR", "Administrator", "Every permission, and bypasses all restrictions"],
+  ["MANAGE_SPACE", "Manage space", "Rename the space, change its icon, see the audit log"],
+  ["MANAGE_ROLES", "Manage roles", "Create and edit roles below their own"],
+  ["MANAGE_CHANNELS", "Manage channels", "Create, edit and delete channels and categories"],
+  ["MANAGE_EMOJI", "Manage emoji", "Upload, rename and delete custom emoji"],
+  ["KICK_MEMBERS", "Kick members", ""],
+  ["BAN_MEMBERS", "Ban members", ""],
+  ["CREATE_INVITE", "Create invites", ""],
+  ["CHANGE_NICKNAME", "Change nickname", ""],
+  ["VIEW_CHANNELS", "View channels", ""],
+  ["SEND_MESSAGES", "Send messages", ""],
+  ["MANAGE_MESSAGES", "Manage messages", "Delete and pin anyone's messages; post in announcement channels"],
+  ["ATTACH_FILES", "Attach files", ""],
+  ["ADD_REACTIONS", "Add reactions", ""],
+  ["MENTION_EVERYONE", "Mention @everyone", ""],
+  ["CONNECT", "Connect to voice", ""],
+  ["SPEAK", "Speak", ""],
+  ["VIDEO", "Video and screen share", ""],
+  ["MUTE_MEMBERS", "Mute members", ""],
+];
+
+export const has = (perms: number, bit: number) => (perms & bit) !== 0;

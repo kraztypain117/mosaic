@@ -1,0 +1,32 @@
+[package]
+name = "mosaic-server"
+version = "0.2.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+description = "Mosaic: self-hosted chat, voice and video server"
+
+[dependencies]
+axum = { version = "0.8", features = ["ws", "multipart", "macros"] }
+tokio = { version = "1", features = ["full"] }
+tower-http = { version = "0.6", features = ["fs", "cors", "trace", "limit"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.43", features = ["bundled"] }
+argon2 = "0.5"
+rand = "0.8"
+hex = "0.4"
+toml = "0.8"
+clap = { version = "4", features = ["derive"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+futures-util = "0.3"
+mime_guess = "2"
+anyhow = "1"
+sha2 = "0.10"
+tower = { version = "0.5", features = ["util"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+str0m = { version = "0.26", default-features = false, features = ["rust-crypto"] }
+
+[profile.release]
+lto = "thin"
+strip = true

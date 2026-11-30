@@ -1,0 +1,8 @@
+node_modules/
+target/
+client/dist/
+data/
+mosaic.toml
+*.db
+*.db-wal
+*.db-shm

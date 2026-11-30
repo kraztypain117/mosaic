@@ -1,0 +1,8 @@
+# Caddy gets and renews HTTPS certificates automatically.
+#   apt install caddy  →  copy this to /etc/caddy/Caddyfile  →  systemctl reload caddy
+# Replace chat.example.com with your domain (its DNS must point at this server).
+
+chat.example.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8080
+}
