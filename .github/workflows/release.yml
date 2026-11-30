@@ -20,7 +20,7 @@ jobs:
         with: { node-version: 22, cache: npm, cache-dependency-path: client/package-lock.json }
       - working-directory: client
         run: npm ci && npm run build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: web-client, path: client/dist }
 
   server:
@@ -49,7 +49,7 @@ jobs:
           cp -r client/dist $name/client
           cp -r deploy README.md LICENSE $name/
           tar czf $name.tar.gz $name
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: "server-${{ matrix.arch }}", path: "*.tar.gz" }
 
   desktop:
@@ -76,7 +76,7 @@ jobs:
           npm ci
           npm run copy-client
           npx electron-builder ${{ matrix.args }} --publish never
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: desktop-${{ matrix.os }}
           path: |
