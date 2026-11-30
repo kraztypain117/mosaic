@@ -108,8 +108,11 @@ jobs:
     needs: [server, desktop]
     runs-on: ubuntu-24.04
     steps:
+      # Only installers and server tarballs (not the loose web-client build).
       - uses: actions/download-artifact@v4
-        with: { path: artifacts, merge-multiple: true }
+        with: { path: artifacts, pattern: "server-*", merge-multiple: true }
+      - uses: actions/download-artifact@v4
+        with: { path: artifacts, pattern: "desktop-*", merge-multiple: true }
       - uses: softprops/action-gh-release@v2
         with:
           files: artifacts/**/*
