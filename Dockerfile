@@ -3,7 +3,7 @@
 # realtime gateway and the voice/video SFU.
 
 # --- web client ---
-FROM node:22-bookworm-slim AS client
+FROM node:26-bookworm-slim AS client
 WORKDIR /src/client
 COPY client/package.json client/package-lock.json ./
 RUN npm ci --no-audit --no-fund
