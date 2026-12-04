@@ -15,7 +15,7 @@ rusqlite = { version = "0.43", features = ["bundled"] }
 argon2 = "0.5"
 rand = "0.8"
 hex = "0.4"
-toml = "0.8"
+toml = "1.2"
 clap = { version = "4", features = ["derive"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
