@@ -28,6 +28,8 @@ interface State {
   replyTo: Record<string, Message | null>;
   modal: Modal | null;
   toast: string | null;
+  showMembers: boolean;
+  toggleMembers(): void;
 
   setInstance(i: Instance): void;
   setMe(u: User | null): void;
@@ -143,6 +145,15 @@ export const useStore = create<State>((set, get) => ({
     }),
 
   setReply: (channelId, msg) => set((s) => ({ replyTo: { ...s.replyTo, [channelId]: msg } })),
+
+  showMembers: localStorage.getItem("mosaic.showMembers") !== null
+    ? localStorage.getItem("mosaic.showMembers") === "1"
+    : window.innerWidth > 1100,
+  toggleMembers: () =>
+    set((s) => {
+      localStorage.setItem("mosaic.showMembers", s.showMembers ? "0" : "1");
+      return { showMembers: !s.showMembers };
+    }),
 
   openModal: (modal) => set({ modal }),
 

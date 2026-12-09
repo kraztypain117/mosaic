@@ -7,6 +7,8 @@ import { Avatar } from "./Avatar";
 import { Composer } from "./Composer";
 import { Markdown } from "./Markdown";
 import { MessageItem } from "./MessageItem";
+import { ChannelIcon, Hash, Pin, Search, X } from "./icons";
+import { MembersButton } from "./Layout";
 
 const PAGE = 50;
 const GROUP_MS = 7 * 60 * 1000;
@@ -61,8 +63,8 @@ function SidePanel({ kind, channel, space, onClose }: { kind: "pins" | "search";
     <aside className="side-panel">
       <header>
         <strong>{kind === "pins" ? "Pinned messages" : "Search"}</strong>
-        <button className="icon-btn" onClick={onClose}>
-          ✕
+        <button className="icon-btn" title="Close" onClick={onClose}>
+          <X size={18} />
         </button>
       </header>
       {kind === "search" && (
@@ -178,21 +180,24 @@ export function ChatView({ channel, space }: { channel: Channel; space: Space })
     <div className="chat-area">
       <main className="chat">
         <header className="chat-header">
-          <span className="channel-glyph">{channel.kind === "voice" ? "🔊" : channel.kind === "announcement" ? "📣" : "#"}</span>
-          <strong>{channel.name}</strong>
+          <ChannelIcon kind={channel.kind} className="header-glyph" size={22} />
+          <strong className="header-title">{channel.name}</strong>
           {channel.topic && <span className="topic" title={channel.topic}>{channel.topic}</span>}
           <span className="grow" />
-          <button className={"icon-btn" + (panel === "pins" ? " active" : "")} title="Pinned messages" onClick={() => setPanel(panel === "pins" ? null : "pins")}>
-            📌
-          </button>
-          <button className={"icon-btn" + (panel === "search" ? " active" : "")} title="Search" onClick={() => setPanel(panel === "search" ? null : "search")}>
-            🔍
-          </button>
+          <div className="header-actions">
+            <button className={"icon-btn" + (panel === "pins" ? " active" : "")} title="Pinned messages" onClick={() => setPanel(panel === "pins" ? null : "pins")}>
+              <Pin size={20} />
+            </button>
+            <button className={"icon-btn" + (panel === "search" ? " active" : "")} title="Search" onClick={() => setPanel(panel === "search" ? null : "search")}>
+              <Search size={20} />
+            </button>
+            <MembersButton />
+          </div>
         </header>
         <div className="messages" ref={scroller} onScroll={onScroll}>
           {reachedStart && (
             <div className="channel-intro">
-              <div className="intro-glyph">#</div>
+              <div className="intro-glyph"><Hash size={40} /></div>
               <h2>Welcome to #{channel.name}</h2>
               <p className="muted">This is the start of the #{channel.name} channel.</p>
             </div>

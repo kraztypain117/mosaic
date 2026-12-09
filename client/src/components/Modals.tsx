@@ -8,6 +8,7 @@ import { formatStamp, hex, inviteLink, memberName, parseInvite } from "../util";
 import { Avatar } from "./Avatar";
 import { SpaceSettings } from "./SpaceSettings";
 import { VoiceSettingsTab } from "./Voice";
+import { ChannelIcon, X } from "./icons";
 import { engine } from "../voice";
 
 export function ModalShell({ title, children, onClose, wide }: { title: string; children: ReactNode; onClose: () => void; wide?: boolean }) {
@@ -22,7 +23,7 @@ export function ModalShell({ title, children, onClose, wide }: { title: string; 
         <header>
           <h3>{title}</h3>
           <button className="icon-btn" onClick={onClose} aria-label="Close">
-            ✕
+            <X size={20} />
           </button>
         </header>
         <div className="modal-body">{children}</div>
@@ -182,14 +183,14 @@ function CreateChannel({ space, categoryId, close }: { space: Space; categoryId:
       <div className="kind-picker">
         {(
           [
-            ["text", "#", "Text", "Messages, images, GIFs and emoji"],
-            ["voice", "🔊", "Voice", "Hang out with voice, video and screen share"],
-            ["announcement", "📣", "Announcement", "Only moderators can post"],
+            ["text", "Text", "Messages, images, GIFs and emoji"],
+            ["voice", "Voice", "Hang out with voice, video and screen share"],
+            ["announcement", "Announcement", "Only moderators can post"],
           ] as const
-        ).map(([k, glyph, label, desc]) => (
+        ).map(([k, label, desc]) => (
           <label key={k} className={"kind-option" + (kind === k ? " active" : "")}>
             <input type="radio" name="kind" checked={kind === k} onChange={() => setKind(k)} />
-            <span className="channel-glyph">{glyph}</span>
+            <ChannelIcon kind={k} className="channel-glyph" size={22} />
             <span>
               <strong>{label}</strong>
               <div className="muted small">{desc}</div>

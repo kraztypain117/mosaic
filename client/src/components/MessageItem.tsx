@@ -8,6 +8,7 @@ import { formatBytes, formatStamp, formatTime, memberName, roleColor } from "../
 import { Avatar } from "./Avatar";
 import { EmojiPicker, type Picked } from "./EmojiPicker";
 import { Markdown } from "./Markdown";
+import { Copy, FileText, Pencil, Pin, Reply, SmilePlus, Trash2 } from "./icons";
 
 const TENOR_RE = /^https:\/\/media\d*\.tenor\.com\/\S+\.(gif|webp|mp4)$/i;
 
@@ -41,7 +42,7 @@ function AttachmentView({ a }: { a: Attachment }) {
     );
   return (
     <a className="att-file" href={url} target="_blank" rel="noopener noreferrer" download={a.filename}>
-      <span className="att-icon">📄</span>
+      <FileText className="att-icon" size={28} />
       <span>
         <div className="att-name">{a.filename}</div>
         <div className="muted small">{formatBytes(a.size)}</div>
@@ -151,7 +152,11 @@ export const MessageItem = memo(function MessageItem({ msg, grouped, space }: Pr
                 {name}
               </button>
               <span className="stamp">{formatStamp(msg.created_at)}</span>
-              {msg.pinned && <span className="pin-badge" title="Pinned">📌</span>}
+              {msg.pinned && (
+                <span className="pin-badge" title="Pinned">
+                  <Pin size={12} />
+                </span>
+              )}
             </div>
           )}
           {editing ? (
@@ -220,28 +225,28 @@ export const MessageItem = memo(function MessageItem({ msg, grouped, space }: Pr
         <div className="message-tools">
           {has(space.my_permissions, P.ADD_REACTIONS) && (
             <button title="Add reaction" onClick={() => setPicker(true)}>
-              🙂
+              <SmilePlus size={18} />
             </button>
           )}
           <button title="Reply" onClick={() => setReply(msg.channel_id, msg)}>
-            ↩
+            <Reply size={18} />
           </button>
           {mine && !msg.failed && (
             <button title="Edit" onClick={() => setEditing(true)}>
-              ✎
+              <Pencil size={16} />
             </button>
           )}
           {canManage && !msg.failed && (
             <button title={msg.pinned ? "Unpin" : "Pin"} onClick={() => run(() => api(msg.pinned ? "DELETE" : "PUT", `/channels/${msg.channel_id}/pins/${msg.id}`))}>
-              📌
+              <Pin size={16} />
             </button>
           )}
           <button title="Copy text" onClick={() => navigator.clipboard?.writeText(msg.content)}>
-            ⧉
+            <Copy size={16} />
           </button>
           {(mine || canManage) && (
             <button className="danger" title="Delete" onClick={del}>
-              🗑
+              <Trash2 size={16} />
             </button>
           )}
         </div>

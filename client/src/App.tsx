@@ -5,6 +5,7 @@ import { ChatView } from "./components/ChatView";
 import { ChannelList, MemberList, SpaceRail, UserPanel } from "./components/Layout";
 import { Modals } from "./components/Modals";
 import { VoiceView } from "./components/Voice";
+import { Tooltip } from "./components/Tooltip";
 import { connectGateway, disconnectGateway } from "./gateway";
 import { useStore } from "./store";
 import type { Instance, Space } from "./types";
@@ -31,7 +32,7 @@ function Home() {
 function SpaceView({ space }: { space: Space }) {
   const activeId = useStore((s) => s.activeChannel[space.id]);
   const selectChannel = useStore((s) => s.selectChannel);
-  const [showMembers, setShowMembers] = useState(() => window.innerWidth > 1100);
+  const showMembers = useStore((s) => s.showMembers);
   const textChannels = space.channels.filter((c) => c.kind !== "voice");
   const channel = space.channels.find((c) => c.id === activeId) ?? textChannels[0];
 
@@ -53,9 +54,6 @@ function SpaceView({ space }: { space: Space }) {
           <p className="muted">This space has no channels you can see.</p>
         </main>
       )}
-      <button className="member-toggle icon-btn" title="Toggle member list" onClick={() => setShowMembers(!showMembers)}>
-        👥
-      </button>
       {showMembers && <MemberList space={space} />}
     </>
   );
@@ -162,6 +160,7 @@ export function App() {
         )}
       </div>
       <Modals />
+      <Tooltip />
       {toast && <div className="toast">{toast}</div>}
     </div>
   );

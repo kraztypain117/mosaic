@@ -8,6 +8,7 @@ import { formatBytes, memberName } from "../util";
 import { Avatar } from "./Avatar";
 import { EmojiPicker, type Picked } from "./EmojiPicker";
 import { GifPicker } from "./GifPicker";
+import { FileText, Plus, Smile, X } from "./icons";
 
 interface PendingFile {
   key: string;
@@ -279,7 +280,7 @@ export function Composer({ channel, space }: { channel: Channel; space: Space })
         <div className="reply-bar">
           Replying to <strong>{replyMember ? memberName(replyMember) : replyTo.author.display_name}</strong>
           <button className="icon-btn" onClick={() => setReply(channel.id, null)} title="Cancel reply">
-            ✕
+            <X size={16} />
           </button>
         </div>
       )}
@@ -287,11 +288,11 @@ export function Composer({ channel, space }: { channel: Channel; space: Space })
         <div className="upload-tray">
           {files.map((f) => (
             <div key={f.key} className={"upload-chip " + f.progress}>
-              {f.preview ? <img src={f.preview} alt="" /> : <span className="att-icon">📄</span>}
+              {f.preview ? <img src={f.preview} alt="" /> : <FileText className="att-icon" size={32} />}
               <span className="upload-name">{f.file.name}</span>
               <span className="muted small">{f.progress === "uploading" ? "Uploading…" : f.progress === "error" ? "Failed" : formatBytes(f.file.size)}</span>
-              <button className="icon-btn" onClick={() => setFiles((all) => all.filter((x) => x.key !== f.key))}>
-                ✕
+              <button className="icon-btn" title="Remove" onClick={() => setFiles((all) => all.filter((x) => x.key !== f.key))}>
+                <X size={14} />
               </button>
             </div>
           ))}
@@ -301,7 +302,7 @@ export function Composer({ channel, space }: { channel: Channel; space: Space })
         {canAttach && (
           <>
             <button className="composer-btn" title="Upload files" onClick={() => fileInput.current?.click()}>
-              ＋
+              <Plus size={20} />
             </button>
             <input
               ref={fileInput}
@@ -335,7 +336,7 @@ export function Composer({ channel, space }: { channel: Channel; space: Space })
           <span className="gif-label">GIF</span>
         </button>
         <button className={"composer-btn" + (picker === "emoji" ? " active" : "")} title="Emoji" onClick={() => setPicker(picker === "emoji" ? null : "emoji")}>
-          😊
+          <Smile size={22} />
         </button>
       </div>
       {picker === "emoji" && (

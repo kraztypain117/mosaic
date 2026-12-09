@@ -6,6 +6,8 @@ import type { Channel, Space, VoiceStateT } from "../types";
 import { memberName } from "../util";
 import { engine, globalPtt, updateSettings, useVoice, type VoiceSettings } from "../voice";
 import { Avatar } from "./Avatar";
+import { Ellipsis, HeadphoneOff, Headphones, Maximize2, Mic, MicOff, MonitorUp, PhoneOff, Video as VideoIcon, Volume2, X } from "./icons";
+import { MembersButton } from "./Layout";
 
 // ---------------------------------------------------------------- small parts
 
@@ -21,9 +23,25 @@ export function StateIcons({ v }: { v: VoiceStateT }) {
   return (
     <span className="voice-icons">
       {v.screen && <span className="live-badge">LIVE</span>}
-      {v.camera && <span title="Camera on">📷</span>}
-      {v.server_mute && <span title="Muted by a moderator">🔇</span>}
-      {v.self_deaf ? <span title="Deafened">🎧̸</span> : v.self_mute && !v.server_mute ? <span title="Muted">🎙̸</span> : null}
+      {v.camera && (
+        <span title="Camera on">
+          <VideoIcon size={14} />
+        </span>
+      )}
+      {v.server_mute && (
+        <span title="Muted by a moderator" className="danger-icon">
+          <MicOff size={14} />
+        </span>
+      )}
+      {v.self_deaf ? (
+        <span title="Deafened" className="danger-icon">
+          <HeadphoneOff size={14} />
+        </span>
+      ) : v.self_mute && !v.server_mute ? (
+        <span title="Muted" className="danger-icon">
+          <MicOff size={14} />
+        </span>
+      ) : null}
     </span>
   );
 }
@@ -156,7 +174,7 @@ export function VoiceView({ channel, space }: { channel: Channel; space: Space }
               (e.currentTarget.parentElement as HTMLElement).requestFullscreen?.();
             }}
           >
-            ⛶
+            <Maximize2 size={16} />
           </button>
         )}
         <button
@@ -167,7 +185,7 @@ export function VoiceView({ channel, space }: { channel: Channel; space: Space }
             setMenu(menu === t.key ? null : t.key);
           }}
         >
-          ⋯
+          <Ellipsis size={18} />
         </button>
         {menu === t.key && <TileMenu space={space} userId={t.userId} onClose={() => setMenu(null)} />}
       </div>
@@ -177,17 +195,21 @@ export function VoiceView({ channel, space }: { channel: Channel; space: Space }
   return (
     <main className="chat voice-view">
       <header className="chat-header">
-        <span className="channel-glyph">🔊</span>
-        <strong>{channel.name}</strong>
+        <Volume2 className="header-glyph" size={22} />
+        <strong className="header-title">{channel.name}</strong>
         <span className="topic">
           {states.length} {states.length === 1 ? "person" : "people"}
           {channel.user_limit > 0 && ` / ${channel.user_limit}`} · {Math.round(channel.bitrate / 1000)} kbps Opus
         </span>
+        <span className="grow" />
+        <div className="header-actions">
+          <MembersButton />
+        </div>
       </header>
       <div className="stage">
         {states.length === 0 && !inThis && (
           <div className="empty-state stage-empty">
-            <div className="intro-glyph">🔊</div>
+            <div className="intro-glyph"><Volume2 size={36} /></div>
             <h2>No one's here yet</h2>
           </div>
         )}
@@ -230,7 +252,7 @@ function SourcePicker({ onPick, onClose }: { onPick: (id: string, fps: number) =
       <div className="modal wide-ish">
         <header>
           <h3>Share your screen</h3>
-          <button className="icon-btn" onClick={onClose}>✕</button>
+          <button className="icon-btn" title="Close" onClick={onClose}><X size={20} /></button>
         </header>
         <div className="modal-body stack">
           <div className="row">
@@ -260,13 +282,13 @@ function CallControls() {
   return (
     <div className="call-controls">
       <button className={"round" + (v.selfMute ? " off" : "")} title={v.selfMute ? "Unmute" : "Mute"} onClick={() => engine.setMute(!v.selfMute)}>
-        {v.selfMute ? "🎙̸" : "🎙"}
+        {v.selfMute ? <MicOff size={22} /> : <Mic size={22} />}
       </button>
       <button className={"round" + (v.selfDeaf ? " off" : "")} title={v.selfDeaf ? "Undeafen" : "Deafen"} onClick={() => engine.setDeaf(!v.selfDeaf)}>
-        {v.selfDeaf ? "🎧̸" : "🎧"}
+        {v.selfDeaf ? <HeadphoneOff size={22} /> : <Headphones size={22} />}
       </button>
       <button className={"round" + (v.camera ? " on" : "")} title={v.camera ? "Turn off camera" : "Turn on camera"} disabled={!v.canVideo} onClick={() => engine.toggleCamera()}>
-        📷
+        <VideoIcon size={22} />
       </button>
       <span className="screen-wrap">
         <button
@@ -275,7 +297,7 @@ function CallControls() {
           disabled={!v.canVideo}
           onClick={() => (v.screen ? engine.toggleScreen() : desktop ? setPicker(true) : setScreenMenu(!screenMenu))}
         >
-          🖥
+          <MonitorUp size={22} />
         </button>
         {screenMenu && (
           <div className="screen-menu">
@@ -298,7 +320,7 @@ function CallControls() {
         />
       )}
       <button className="round leave" title="Disconnect" onClick={() => engine.leave()}>
-        ✆
+        <PhoneOff size={22} />
       </button>
       {v.settings.mode === "ptt" && (
         <span className={"ptt-hint" + (v.pttActive ? " active" : "")}>Push to talk: {keyLabel(v.settings.pttKey)}</span>
@@ -324,13 +346,13 @@ export function VoicePanel() {
         </div>
       </div>
       <button className={"icon-btn" + (v.camera ? " active" : "")} title="Camera" disabled={!v.canVideo} onClick={() => engine.toggleCamera()}>
-        📷
+        <VideoIcon size={18} />
       </button>
       <button className={"icon-btn" + (v.screen ? " active" : "")} title="Share screen" disabled={!v.canVideo} onClick={() => engine.toggleScreen()}>
-        🖥
+        <MonitorUp size={18} />
       </button>
       <button className="icon-btn danger-text" title="Disconnect" onClick={() => engine.leave()}>
-        ✆
+        <PhoneOff size={18} />
       </button>
     </div>
   );
@@ -342,10 +364,10 @@ export function MuteButtons() {
   return (
     <>
       <button className={"icon-btn" + (v.selfMute ? " off" : "")} title={v.selfMute ? "Unmute" : "Mute"} onClick={() => engine.setMute(!v.selfMute)}>
-        {v.selfMute ? "🎙̸" : "🎙"}
+        {v.selfMute ? <MicOff size={18} /> : <Mic size={18} />}
       </button>
       <button className={"icon-btn" + (v.selfDeaf ? " off" : "")} title={v.selfDeaf ? "Undeafen" : "Deafen"} onClick={() => engine.setDeaf(!v.selfDeaf)}>
-        {v.selfDeaf ? "🎧̸" : "🎧"}
+        {v.selfDeaf ? <HeadphoneOff size={18} /> : <Headphones size={18} />}
       </button>
     </>
   );

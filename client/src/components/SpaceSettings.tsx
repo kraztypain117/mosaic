@@ -6,6 +6,7 @@ import type { Role, Space } from "../types";
 import { formatStamp, hex, inviteLink, memberName } from "../util";
 import { Avatar, SpaceIcon } from "./Avatar";
 import { useAction } from "./Modals";
+import { X } from "./icons";
 
 type Tab = "overview" | "roles" | "emoji" | "members" | "invites" | "bans" | "audit";
 
@@ -211,7 +212,7 @@ function EmojiTab({ space }: { space: Space }) {
               onBlur={(ev) => ev.target.value !== e.name && run(() => api("PATCH", `/emojis/${e.id}`, { name: ev.target.value }))}
             />
             <button className="icon-btn" title="Delete" onClick={() => confirm(`Delete :${e.name}:?`) && run(() => api("DELETE", `/emojis/${e.id}`))}>
-              ✕
+              <X size={14} />
             </button>
           </div>
         ))}

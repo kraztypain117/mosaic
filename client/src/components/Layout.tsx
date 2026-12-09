@@ -6,6 +6,7 @@ import type { Channel, Member, Space } from "../types";
 import { memberName, roleColor, topRole } from "../util";
 import { Avatar, SpaceIcon } from "./Avatar";
 import { MuteButtons, VoiceChannelMembers, VoicePanel } from "./Voice";
+import { ChannelIcon, ChevronDown, ChevronRight, Crown, Plus, Server, Settings, Users, Volume2, X } from "./icons";
 import { engine, useVoice } from "../voice";
 
 export function SpaceRail() {
@@ -33,11 +34,11 @@ export function SpaceRail() {
       })}
       <div className="rail-sep" />
       <button className="space-btn add" title="Create or join a space" onClick={() => openModal({ kind: "add-space" })}>
-        <span className="space-icon-fallback add">＋</span>
+        <span className="space-icon-fallback add"><Plus size={24} /></span>
       </button>
       {isAdmin && (
         <button className="space-btn add" title="Instance administration" onClick={() => openModal({ kind: "admin" })}>
-          <span className="space-icon-fallback add">⚙</span>
+          <span className="space-icon-fallback add"><Server size={20} /></span>
         </button>
       )}
     </nav>
@@ -58,7 +59,7 @@ function ChannelRow({ c, space, active }: { c: Channel; space: Space; active: bo
   return (
     <>
     <div className={"channel-row" + (active ? " active" : "") + (unread ? " unread" : "") + (connectedHere ? " connected" : "")} onClick={onClick}>
-      <span className="channel-glyph">{c.kind === "voice" ? "🔊" : c.kind === "announcement" ? "📣" : "#"}</span>
+      <ChannelIcon kind={c.kind} className="channel-glyph" size={20} />
       <span className="channel-name">{c.name}</span>
       {canManage && (
         <button
@@ -69,7 +70,7 @@ function ChannelRow({ c, space, active }: { c: Channel; space: Space; active: bo
             openModal({ kind: "channel-settings", channelId: c.id, spaceId: space.id });
           }}
         >
-          ⚙
+          <Settings size={15} />
         </button>
       )}
     </div>
@@ -116,7 +117,7 @@ export function ChannelList({ space }: { space: Space }) {
     <div className="channel-list">
       <header className="space-header" onClick={() => setMenu(!menu)}>
         <strong>{space.name}</strong>
-        <span>{menu ? "✕" : "⌄"}</span>
+        {menu ? <X size={18} /> : <ChevronDown size={18} />}
       </header>
       {menu && (
         <div className="dropdown" onMouseLeave={() => setMenu(false)}>
@@ -141,7 +142,7 @@ export function ChannelList({ space }: { space: Space }) {
           <div key={sec.id || "none"} className="category">
             {sec.name && (
               <div className="category-head" onClick={() => setCollapsed({ ...collapsed, [sec.id]: !collapsed[sec.id] })}>
-                <span>{collapsed[sec.id] ? "›" : "⌄"}</span>
+                {collapsed[sec.id] ? <ChevronRight size={12} strokeWidth={3} /> : <ChevronDown size={12} strokeWidth={3} />}
                 <span className="category-name">{sec.name}</span>
                 {canManage && (
                   <button
@@ -152,7 +153,7 @@ export function ChannelList({ space }: { space: Space }) {
                       openModal({ kind: "create-channel", spaceId: space.id, categoryId: sec.id });
                     }}
                   >
-                    ＋
+                    <Plus size={16} />
                   </button>
                 )}
               </div>
@@ -186,7 +187,7 @@ export function UserPanel() {
       </div>
       <MuteButtons />
       <button className="icon-btn" title="User settings" onClick={() => openModal({ kind: "user-settings" })}>
-        ⚙
+        <Settings size={18} />
       </button>
     </div>
     </>
@@ -201,13 +202,22 @@ function MemberRow({ m, space }: { m: Member; space: Space }) {
       <span className="member-name" style={{ color: roleColor(space, m) }}>
         {memberName(m)}
       </span>
-      {space.voice_states.some((v) => v.user_id === m.user.id) && <span title="In voice" className="muted">🔊</span>}
-      {space.owner_id === m.user.id && <span title="Space owner">👑</span>}
+      {space.voice_states.some((v) => v.user_id === m.user.id) && (
+        <span title="In voice" className="member-badge">
+          <Volume2 size={14} />
+        </span>
+      )}
+      {space.owner_id === m.user.id && (
+        <span title="Space owner" className="member-badge owner">
+          <Crown size={14} />
+        </span>
+      )}
     </div>
   );
 }
 
 export function MemberList({ space }: { space: Space }) {
+  const toggleMembers = useStore((s) => s.toggleMembers);
   const online = space.members.filter((m) => m.status === "online");
   const offline = space.members.filter((m) => m.status !== "online");
   // Group online members under their highest hoisted role, like Discord.
@@ -222,6 +232,13 @@ export function MemberList({ space }: { space: Space }) {
   const byName = (a: Member, b: Member) => memberName(a).localeCompare(memberName(b));
   return (
     <aside className="member-list">
+      <header className="member-list-header">
+        Members — {space.members.length}
+        <button className="icon-btn member-list-close" title="Close member list" onClick={toggleMembers}>
+          <X size={18} />
+        </button>
+      </header>
+      <div className="member-list-scroll">
       {sorted.map((g) => (
         <section key={g.name}>
           <h4>
@@ -240,6 +257,18 @@ export function MemberList({ space }: { space: Space }) {
           ))}
         </section>
       )}
+      </div>
     </aside>
+  );
+}
+
+/** Show/hide the member list; lives in the channel header. */
+export function MembersButton() {
+  const show = useStore((s) => s.showMembers);
+  const toggle = useStore((s) => s.toggleMembers);
+  return (
+    <button className={"icon-btn" + (show ? " active" : "")} title={show ? "Hide member list" : "Show member list"} onClick={toggle}>
+      <Users size={20} />
+    </button>
   );
 }
