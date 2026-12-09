@@ -22,7 +22,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 futures-util = "0.3"
 mime_guess = "2"
 anyhow = "1"
-sha2 = "0.10"
+sha2 = "0.11"
 tower = { version = "0.5", features = ["util"] }
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 str0m = { version = "0.26", default-features = false, features = ["rust-crypto"] }
